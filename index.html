@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学科試験対策問題集(傾向分析付き)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: #f4f6f9;
+    color: #24303d;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+  header {
+    background: linear-gradient(135deg, #2b5aa0, #1d3f73);
+    color: #fff;
+    padding: 22px 20px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 20px; }
+  header p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+  }
+  .disclaimer {
+    background: #fff8e1;
+    border: 1px solid #f0d98c;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #6b5300;
+    margin-bottom: 18px;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: #2b5aa0;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #1d3f73; }
+  .btn-secondary {
+    background: #eef1f5;
+    color: #24303d;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .progress-bar-outer {
+    background: #e4e8ee;
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-bar-inner {
+    background: #2b5aa0;
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .q-meta {
+    font-size: 12px;
+    color: #7a8a99;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .answer-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .answer-btn {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    font-size: 34px;
+    font-weight: 700;
+    background: #fff;
+    border: 3px solid #ccd6e0;
+    color: #45566b;
+    transition: all 0.15s;
+  }
+  .answer-btn.maru:hover { border-color: #2b8a3e; color: #2b8a3e; }
+  .answer-btn.batsu:hover { border-color: #c92a2a; color: #c92a2a; }
+  .feedback {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .feedback.correct { background: #ebfbee; border: 1px solid #b2f2bb; }
+  .feedback.wrong { background: #fff0f0; border: 1px solid #ffc9c9; }
+  .feedback .result-label { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+  .feedback.correct .result-label { color: #2b8a3e; }
+  .feedback.wrong .result-label { color: #c92a2a; }
+  .nav-row { text-align: right; margin-top: 14px; }
+  .cat-badge {
+    display: inline-block;
+    background: #e7edf6;
+    color: #2b5aa0;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  h2 { font-size: 17px; margin: 0 0 14px; }
+  .score-big { font-size: 40px; font-weight: 800; color: #2b5aa0; text-align: center; margin: 6px 0 4px; }
+  .score-sub { text-align: center; color: #7a8a99; font-size: 13px; margin-bottom: 20px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .bar-label { width: 130px; flex-shrink: 0; color: #45566b; }
+  .bar-track { flex: 1; background: #eef1f5; border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #2b5aa0; }
+  .bar-pct { width: 42px; text-align: right; font-variant-numeric: tabular-nums; color: #45566b; }
+  .insight {
+    border-left: 4px solid #2b5aa0;
+    background: #f2f6fb;
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+  .insight.warn { border-left-color: #e8590c; background: #fff4e8; }
+  .insight strong { color: #1d3f73; }
+  .miss-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #eef1f5;
+    font-size: 13.5px;
+  }
+  .miss-item:last-child { border-bottom: none; }
+  .miss-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .tag-fast { background: #fff0f0; color: #c92a2a; }
+  .tag-slow { background: #fff9db; color: #a17d00; }
+  .time-note { color: #97a3ae; font-size: 12px; }
+  .center { text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>学科試験対策問題集</h1>
+    <p>○×形式・20問 / 回答スピードと間違いの傾向を分析します</p>
+  </header>
+
+  <div class="disclaimer">
+    ※ この問題集は「読み方のクセ」や「間違え方の傾向」をつかむための自主練習ツールです。実際の法令・試験内容は教習所の教本・アプリで必ず確認してください。
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="card">
+    <h2>始める前に</h2>
+    <p style="font-size:14px; color:#45566b;">
+      全20問の○×問題です。1問ずつ表示され、回答スピードも自動で記録されます。<br>
+      直感でパッと答えず、問題文を最後まで読んでから回答してみてください。<br>
+      終了後に「早とちりで間違えた問題」「知識不足で間違えた問題」「苦手な分野」を分析したレポートが表示されます。
+    </p>
+    <div class="center" style="margin-top:20px;">
+      <button class="btn-primary" onclick="startQuiz()">問題を始める</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="card hidden">
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+    <div class="q-meta" id="qMeta"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="answer-row" id="answerRow">
+      <button class="answer-btn maru" onclick="answer(true)">○</button>
+      <button class="answer-btn batsu" onclick="answer(false)">×</button>
+    </div>
+    <div id="feedbackBox"></div>
+    <div class="nav-row hidden" id="nextRow">
+      <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">次の問題へ</button>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="screen-report" class="hidden">
+    <div class="card">
+      <h2>結果サマリー</h2>
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-sub" id="scoreSub"></div>
+      <div id="catBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>回答の傾向分析</h2>
+      <div id="insights"></div>
+    </div>
+
+    <div class="card" id="missCard">
+      <h2>間違えた問題の詳細</h2>
+      <div id="missList"></div>
+    </div>
+
+    <div class="center" style="margin-top: 10px;">
+      <button class="btn-secondary" onclick="restartQuiz()">もう一度挑戦する</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { id:1, cat:"断定ひっかけ", text:"追い越しをするときは、必ず前の車の右側を通行しなければならない。", answer:false,
+    explain:"前車が右折のため道路の中央または右側に進路を変えている時は、その左側から進むことができる。「必ず」という断定表現には例外があることが多い。" },
+  { id:2, cat:"断定ひっかけ", text:"駐車禁止の場所では、荷物の積み下ろしのための短時間の停止も一切認められない。", answer:false,
+    explain:"駐車禁止場所でも、5分以内の貨物の積み下ろしなど「停車」にあたる短時間の停止は認められる場合がある。「駐車」と「停車」の違いに注意。" },
+  { id:3, cat:"数字ひっかけ", text:"進路を変更するときの合図は、変更しようとする約3秒前に行う。", answer:true,
+    explain:"正しい。ちなみに右左折・転回の合図は交差点などの30m手前で行う。数字が違うので混同しやすい。" },
+  { id:4, cat:"数字ひっかけ", text:"右左折や転回をするときの合図は、その地点からおよそ100m手前で行う。", answer:false,
+    explain:"正しくは30m手前。「3秒」と「30m」、2つの合図のタイミングを逆に覚えているミスが多い。" },
+  { id:5, cat:"数字ひっかけ", text:"一般道路(高速自動車国道・自動車専用道路を除く)における普通自動車の法定最高速度は60km/hである。", answer:true,
+    explain:"正しい。標識で別の速度が指定されていない場合の法定速度。" },
+  { id:6, cat:"否定条件ひっかけ", text:"歩行者用信号が点滅を始めたら横断を始めてはいけないが、すでに渡っている人はそのまま渡りきってよい。", answer:true,
+    explain:"正しい。「点滅=渡り始め禁止、渡り終わりは可」という条件を正確に読み取れるかがポイント。" },
+  { id:7, cat:"否定条件ひっかけ", text:"一時停止の標識がある場所では、道路状況にかかわらず必ず車を完全に停止させなければならない。", answer:true,
+    explain:"一時停止は「安全そうなら徐行でよい」というものではなく、状況に関係なく必ず完全に停止する必要がある。「だろう運転」で徐行のみにするミスが多い。" },
+  { id:8, cat:"優先順位ひっかけ", text:"交差点で緊急自動車(救急車など)が接近してきた場合、自分が優先道路を走っていても道を譲らなければならない。", answer:true,
+    explain:"緊急車両の優先は道路の優先関係より上位。信号や優先道路の有無に関わらず進路を譲る必要がある。" },
+  { id:9, cat:"優先順位ひっかけ", text:"信号のない交差点で双方の道路の幅が同じくらいの場合、右方から来る車が優先される。", answer:true,
+    explain:"正しい。「同じ幅の交差点では左方優先」と誤って覚えているケースが多いので注意(実際は右方優先)。" },
+  { id:10, cat:"標識・用語ひっかけ", text:"「駐車禁止」の標識がある場所と「駐停車禁止」の標識がある場所は同じ意味である。", answer:false,
+    explain:"「駐車禁止」は駐車のみ禁止で停車は可能、「駐停車禁止」は停車も含めて禁止。用語の違いを混同しやすい。" },
+  { id:11, cat:"常識とのズレ", text:"見通しの良い交差点であれば、法令上「徐行すべき場所」に指定されていても徐行しなくてよい。", answer:false,
+    explain:"見通しの良し悪しに関わらず、法令で徐行すべきと定められた場所(交差点内での右左折時など)は徐行義務がある。「大丈夫そう」という感覚的判断は誤り。" },
+  { id:12, cat:"数字ひっかけ", text:"6歳未満の幼児を車に乗せるときは、チャイルドシートを使用させなければならない。", answer:true,
+    explain:"正しい。年齢の数字(6歳未満)を正確に覚えているかがポイント。" },
+  { id:13, cat:"断定ひっかけ", text:"シートベルトは運転席と助手席のみ着用が義務付けられている。", answer:false,
+    explain:"現在は後部座席も含め全席で着用義務がある。「昔のルール」のまま覚えていると誤答しやすい。" },
+  { id:14, cat:"否定条件ひっかけ", text:"運転中に携帯電話を手に持って通話することは、停車中であっても一律に禁止されている。", answer:false,
+    explain:"走行中の保持通話・画面注視が禁止の中心であり、完全に停止している場合は状況により扱いが異なる。「一律禁止」と思い込みやすい典型例。" },
+  { id:15, cat:"優先順位ひっかけ", text:"踏切の直前で一時停止したあと、左右の安全を確認すればすぐに発進してよい。", answer:false,
+    explain:"安全確認に加えて、踏切内で停止する恐れがないか(前方に十分な余地があるか)も確認する必要がある。「安全確認=発進OK」という単純化が誤りのもと。" },
+  { id:16, cat:"数字ひっかけ", text:"酒気帯び運転となるのは、呼気1リットル中のアルコール濃度が0.15mg以上の場合である。", answer:true,
+    explain:"正しい。数字(0.15mg/L)を正確に覚えているかがポイント。" },
+  { id:17, cat:"断定ひっかけ", text:"追い越しをするときは、必ず進路変更の合図を出してから進路を変えなければならない。", answer:true,
+    explain:"正しい。追い越しの際も進路変更にあたるため合図が必要。「追い越しは合図不要」と勘違いしているケースがある。" },
+  { id:18, cat:"常識とのズレ", text:"雨の日など路面が濡れている時は、法定速度より遅い具体的な速度が数値で定められている。", answer:false,
+    explain:"「悪天候時は減速すべき」という一般的注意はあるが、具体的な数値が法令で一律に定められているわけではなく、運転者の判断で安全な速度に調整する。「数字で決まっているはず」という思い込みに注意。" },
+  { id:19, cat:"否定条件ひっかけ", text:"標識のない交差点であっても、優先道路を通行している場合は徐行する必要はない。", answer:false,
+    explain:"優先道路を通行していても、交通整理の行われていない交差点で見通しが悪い場合などは徐行義務が生じることがある。「優先=徐行不要」という単純化に注意。" },
+  { id:20, cat:"標識・用語ひっかけ", text:"「転回禁止」の標識がある場所では、Uターンだけでなく右折も禁止されている。", answer:false,
+    explain:"「転回」はUターンを指し、右折とは別の意味。用語の意味を正確に区別できているかがポイント。" }
+];
+
+const FAST_THRESHOLD_MS = 4000;   // これ未満で誤答 → 斜め読み型
+const SLOW_THRESHOLD_MS = 18000;  // これ以上かけても誤答 → 知識不足型
+
+let order = [];
+let idx = 0;
+let results = [];
+let qStartTime = 0;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function show(id) {
+  ["screen-intro","screen-quiz","screen-report"].forEach(s => {
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+}
+
+function startQuiz() {
+  order = shuffle(QUESTIONS);
+  idx = 0;
+  results = [];
+  show("screen-quiz");
+  renderQuestion();
+}
+
+function restartQuiz() {
+  show("screen-intro");
+}
+
+function renderQuestion() {
+  const q = order[idx];
+  document.getElementById("progressBar").style.width = ((idx) / order.length * 100) + "%";
+  document.getElementById("qMeta").textContent = `問題 ${idx + 1} / ${order.length}`;
+  document.getElementById("qText").textContent = q.text;
+  document.getElementById("feedbackBox").innerHTML = "";
+  document.getElementById("answerRow").classList.remove("hidden");
+  document.getElementById("nextRow").classList.add("hidden");
+  qStartTime = performance.now();
+}
+
+function answer(userAnswer) {
+  const q = order[idx];
+  const timeMs = performance.now() - qStartTime;
+  const isCorrect = userAnswer === q.answer;
+  results.push({ id: q.id, cat: q.cat, text: q.text, userAnswer, correctAnswer: q.answer, isCorrect, timeMs, explain: q.explain });
+
+  document.getElementById("answerRow").classList.add("hidden");
+  const fb = document.getElementById("feedbackBox");
+  const sec = (timeMs/1000).toFixed(1);
+  fb.innerHTML = `
+    <div class="feedback ${isCorrect ? "correct" : "wrong"}">
+      <div class="result-label">${isCorrect ? "正解" : "不正解"} ・ 正解は「${q.answer ? "○" : "×"}」 <span class="time-note">(回答時間 ${sec}秒)</span></div>
+      <div>${q.explain}</div>
+    </div>`;
+  document.getElementById("nextRow").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx >= order.length) {
+    document.getElementById("progressBar").style.width = "100%";
+    renderReport();
+    show("screen-report");
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderReport() {
+  const total = results.length;
+  const correctCount = results.filter(r => r.isCorrect).length;
+  document.getElementById("scoreBig").textContent = `${correctCount} / ${total} 問正解`;
+  document.getElementById("scoreSub").textContent = `正答率 ${Math.round(correctCount/total*100)}%`;
+
+  const cats = {};
+  results.forEach(r => {
+    if (!cats[r.cat]) cats[r.cat] = { correct: 0, total: 0 };
+    cats[r.cat].total++;
+    if (r.isCorrect) cats[r.cat].correct++;
+  });
+  const catBarsHtml = Object.entries(cats).map(([cat, v]) => {
+    const pct = Math.round(v.correct / v.total * 100);
+    return `<div class="bar-row">
+      <div class="bar-label">${cat}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-pct">${pct}%</div>
+    </div>`;
+  }).join("");
+  document.getElementById("catBars").innerHTML = catBarsHtml;
+
+  const misses = results.filter(r => !r.isCorrect);
+  const fastMisses = misses.filter(r => r.timeMs < FAST_THRESHOLD_MS);
+  const slowMisses = misses.filter(r => r.timeMs >= SLOW_THRESHOLD_MS);
+  const midMisses = misses.filter(r => r.timeMs >= FAST_THRESHOLD_MS && r.timeMs < SLOW_THRESHOLD_MS);
+
+  const avgCorrectTime = avg(results.filter(r=>r.isCorrect).map(r=>r.timeMs));
+  const avgMissTime = avg(misses.map(r=>r.timeMs));
+
+  let weakestCat = null, weakestRate = 1;
+  Object.entries(cats).forEach(([cat, v]) => {
+    const rate = v.correct / v.total;
+    if (v.total >= 2 && rate < weakestRate) { weakestRate = rate; weakestCat = cat; }
+  });
+
+  let insights = "";
+
+  if (misses.length === 0) {
+    insights += `<div class="insight"><strong>全問正解です。</strong> 現時点では読み飛ばしや勘違いのパターンは見られません。この調子で本番でも慌てず解いてみてください。</div>`;
+  } else {
+    if (fastMisses.length > 0) {
+      insights += `<div class="insight warn">
+        <strong>斜め読み型ミス:${fastMisses.length}問</strong><br>
+        ${FAST_THRESHOLD_MS/1000}秒未満で誤答しています。問題文を最後まで読まず、「だいたいこうだろう」で直感的に答えている可能性があります。特に「必ず」「一切」「〜以外」といった断定・条件表現を読み飛ばしていないか確認してください。
+      </div>`;
+    }
+    if (slowMisses.length > 0) {
+      insights += `<div class="insight">
+        <strong>知識不足型ミス:${slowMisses.length}問</strong><br>
+        時間をかけて考えたにもかかわらず誤答しています。読解自体はできているので、該当分野の数字やルールそのものを正確に覚えられていない可能性が高いです。教本の該当箇所を読み直すのが効果的です。
+      </div>`;
+    }
+    if (midMisses.length > 0) {
+      insights += `<div class="insight">
+        <strong>あいまい判断ミス:${midMisses.length}問</strong><br>
+        ある程度考えて答えたが不正解だった問題です。知識はうっすらあるが自信がなく、最終的に誤った方を選んでいる可能性があります。
+      </div>`;
+    }
+    if (avgMissTime && avgCorrectTime && avgMissTime < avgCorrectTime * 0.6) {
+      insights += `<div class="insight warn">
+        <strong>全体的な傾向:</strong> 正解した問題(平均${(avgCorrectTime/1000).toFixed(1)}秒)に比べ、間違えた問題(平均${(avgMissTime/1000).toFixed(1)}秒)は明らかに速く答えています。「自信がある問題ほど雑に読んで落とす」傾向があるかもしれません。
+      </div>`;
+    }
+    if (weakestCat) {
+      insights += `<div class="insight">
+        <strong>苦手分野:「${weakestCat}」</strong><br>
+        このカテゴリの正答率が最も低くなっています。同じ種類のひっかけパターンを繰り返し間違えている可能性が高いので、重点的に復習してください。
+      </div>`;
+    }
+  }
+  document.getElementById("insights").innerHTML = insights;
+
+  const missListEl = document.getElementById("missList");
+  if (misses.length === 0) {
+    document.getElementById("missCard").classList.add("hidden");
+  } else {
+    document.getElementById("missCard").classList.remove("hidden");
+    missListEl.innerHTML = misses.map(m => {
+      const tag = m.timeMs < FAST_THRESHOLD_MS
+        ? `<span class="miss-tag tag-fast">斜め読み型</span>`
+        : (m.timeMs >= SLOW_THRESHOLD_MS ? `<span class="miss-tag tag-slow">知識不足型</span>` : "");
+      return `<div class="miss-item">
+        <div class="cat-badge">${m.cat}</div> ${tag}
+        <div style="margin:6px 0; font-weight:600;">${m.text}</div>
+        <div class="time-note">あなたの回答:${m.userAnswer ? "○" : "×"} / 正解:${m.correctAnswer ? "○" : "×"} / 回答時間:${(m.timeMs/1000).toFixed(1)}秒</div>
+        <div style="margin-top:6px;">${m.explain}</div>
+      </div>`;
+    }).join("");
+  }
+}
+
+function avg(arr) {
+  if (arr.length === 0) return 0;
+  return arr.reduce((a,b) => a+b, 0) / arr.length;
+}
+</script>
+</body>
+</html>
